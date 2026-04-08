@@ -54,9 +54,21 @@ For endpoint investigations using Microsoft Defender Live Response:
 **Step 1 — Collect from the endpoint**
 ```powershell
 putfile getBrowserHistory.ps1
+```
+<img width="1092" height="154" alt="image" src="https://github.com/user-attachments/assets/eec1dd42-90c1-461b-83a0-b7817521d599" />
+
+
+```powershell
 run getBrowserHistory.ps1
+```
+<img width="1093" height="138" alt="image" src="https://github.com/user-attachments/assets/e09d0ccc-3192-4b9c-b65e-ec8774ab81aa" />
+
+
+```powershell
 getfile "C:\Windows\Temp\HistoryCollection_.zip"
 ```
+<img width="1095" height="79" alt="image" src="https://github.com/user-attachments/assets/39b1810c-82b6-4546-b2cd-db6ccd6d3411" />
+
 
 The ZIP contains history databases from all Chrome, Edge, and Brave profiles across every user account on the machine.
 
@@ -73,6 +85,7 @@ run getBrowserHistory.ps1 -Parameters "-Edge -Brave"
 1. Extract the ZIP
 2. Run `SecOps-HistoryAnalyzer.exe`
 3. Drop any `History` file onto the page
+<img width="536" height="229" alt="image" src="https://github.com/user-attachments/assets/b18f6449-8b6f-4d8e-bd9e-971be25f0921" />
 
 ***
 
@@ -83,9 +96,15 @@ Primary view for any investigation. Filter by domain, page title, C2 indicator, 
 
 **Browse Tree — follow the chain**  
 Reconstructs navigation chains. Use this to trace phishing redirect chains, see what tabs were opened from a suspicious domain, or identify the origin of a malware download. Use **Depth 1 / 2 / 3** buttons to expand progressively. Search filters nodes but keeps parent context visible.
+<img width="967" height="461" alt="image" src="https://github.com/user-attachments/assets/3c5ce309-848e-4fe2-ad7e-6584ae5cc511" />
 
 **Downloads — exfiltration and delivery**  
 First stop when investigating data exfiltration or malware delivery. Shows filename, path, size, MIME type, referrer URL, and SHA256 hash of each downloaded file.
+<img width="686" height="266" alt="image" src="https://github.com/user-attachments/assets/18858006-81a4-4a56-9424-87d7a048d1df" />
+
+**Export to Excel** 
+Click the Download icon in the top-right corner of the Timeline view to export all filtered visits as an Excel spreadsheet.
+<img width="1054" height="255" alt="image" src="https://github.com/user-attachments/assets/095443d2-dbc6-4462-a712-c78a8512ea82" />
 
 ***
 
@@ -134,5 +153,98 @@ The script will automatically:
 First build takes 1–3 minutes.
 
 ### Step 4 — Get your EXE
-
 ```
+SecOps-HistoryAnalyzer.exe
+```
+
+
+That single file is everything. No Python, no dependencies, nothing else to distribute.
+
+### Optional — Custom Icon
+
+Place `icon.ico` in the project folder before running the build script.
+
+### Optional — Code Signing
+
+The build script auto-signs if it finds a certificate named `Prakhar` in your Windows cert store. To create a self-signed certificate (run once as Administrator):
+
+```powershell
+New-SelfSignedCertificate -Subject CN=PrakharSinha -Type CodeSigningCert -CertStoreLocation Cert:\CurrentUser\My
+```
+
+Self-signed certificates will show a SmartScreen warning on other machines. For trusted signing, use a certificate from DigiCert or Sectigo.
+
+---
+
+## Project Structure
+history-analyzer/
+├── history_analyzer.py # Main application (single-file)
+├── make_b.py # Generates build.ps1
+├── build.ps1 # Build script (auto-generated)
+├── icon.ico # Optional — custom EXE icon
+├── requirements.txt # Python dependencies
+└── README.md
+
+
+
+---
+
+## Troubleshooting
+
+**"Python 3.8+ not found"**  
+Verify Python is installed and on PATH: `python --version`
+
+**"Execution of scripts is disabled"**  
+Run in PowerShell as Administrator:
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+**"Failed to install package"**  
+Install manually:
+```powershell
+pip install flask openpyxl pyinstaller
+```
+
+**EXE shows SmartScreen warning**  
+Normal for self-signed or unsigned EXEs. Click **More info → Run anyway**. For deployment across an org, whitelist by SHA256 in your EDR/AV platform.
+
+**Browser locks the History file**  
+Close the browser first, or copy the file to another location before loading it.
+
+---
+
+## Security & AV False Positives
+
+This tool is PyInstaller-packaged, which causes elevated sandbox scores on some platforms due to standard PyInstaller runtime behavior — not malicious code.
+
+| Behaviour | Cause | Status |
+|-----------|-------|--------|
+| Drops files to `%TEMP%` | PyInstaller extracts its own Python runtime | Expected — auto-deleted on exit |
+| Loads DLLs from `%TEMP%` | Same as above | Expected |
+| Reads browser SQLite files | Core tool function | Expected |
+| `netstat` / `tasklist` calls | Server health-check loop | Expected |
+| `AdjustPrivilegeToken` | Required to read locked browser DB files | Expected |
+| No external network connections | All traffic is loopback only | ✅ Verified |
+| No persistence mechanism | No Run keys, scheduled tasks, or services | ✅ Verified |
+
+Recommended action for EDR/AV whitelisting: whitelist by SHA256 (see your build's release notes for the current hash).
+
+---
+
+## Dependencies
+
+| Library | Purpose |
+|---------|---------|
+| Flask | Local web server (port 8847) |
+| openpyxl | Excel export |
+| sqlite3 | Read browser history databases |
+| PyInstaller | EXE packaging |
+
+All processing is local. No telemetry, no analytics, no external connections.
+
+---
+
+## License
+
+MIT License — see [LICENSE](LICENSE) for details.
