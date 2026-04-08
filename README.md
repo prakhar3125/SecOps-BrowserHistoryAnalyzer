@@ -26,7 +26,7 @@ SecOps Browser History Analyzer reads raw browser history SQLite databases (Chro
 
 ### Download and Run
 
-1. Download `SecOps-HistoryAnalyzer.exe` from [Releases](../../releases)
+1. Build `SecOps-HistoryAnalyzer.exe` 
 2. Double-click to run — no installation required
 3. The tool opens automatically at `http://127.0.0.1:8847` in your browser
 4. Drop any Chromium `History` SQLite file onto the page to begin analysis
@@ -100,7 +100,9 @@ Reconstructs navigation chains. Use this to trace phishing redirect chains, see 
 
 **Downloads — exfiltration and delivery**  
 First stop when investigating data exfiltration or malware delivery. Shows filename, path, size, MIME type, referrer URL, and SHA256 hash of each downloaded file.
+
 <img width="686" height="266" alt="image" src="https://github.com/user-attachments/assets/18858006-81a4-4a56-9424-87d7a048d1df" />
+
 
 **Export to Excel** 
 Click the Download icon in the top-right corner of the Timeline view to export all filtered visits as an Excel spreadsheet.
@@ -125,15 +127,9 @@ cd history-analyzer
 
 Or download as ZIP from GitHub and extract.
 
-### Step 2 — Generate the build script
 
-```bash
-python make_b.py
-```
 
-This generates `build.ps1`. Only needs to be done once.
-
-### Step 3 — Run the build script
+### Step 2 — Run the build script
 
 Right-click `build.ps1` → **Run with PowerShell**, or:
 
@@ -152,7 +148,7 @@ The script will automatically:
 
 First build takes 1–3 minutes.
 
-### Step 4 — Get your EXE
+### Step 3 — Get your EXE
 ```
 SecOps-HistoryAnalyzer.exe
 ```
@@ -160,9 +156,6 @@ SecOps-HistoryAnalyzer.exe
 
 That single file is everything. No Python, no dependencies, nothing else to distribute.
 
-### Optional — Custom Icon
-
-Place `icon.ico` in the project folder before running the build script.
 
 ### Optional — Code Signing
 
@@ -175,16 +168,15 @@ New-SelfSignedCertificate -Subject CN=PrakharSinha -Type CodeSigningCert -CertSt
 Self-signed certificates will show a SmartScreen warning on other machines. For trusted signing, use a certificate from DigiCert or Sectigo.
 
 ---
-
+```markdown
 ## Project Structure
 history-analyzer/
 ├── history_analyzer.py # Main application (single-file)
-├── make_b.py # Generates build.ps1
-├── build.ps1 # Build script (auto-generated)
+├── build.ps1 # Build script 
 ├── icon.ico # Optional — custom EXE icon
 ├── requirements.txt # Python dependencies
 └── README.md
-
+```
 
 
 ---
