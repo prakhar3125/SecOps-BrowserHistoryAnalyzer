@@ -96,17 +96,14 @@ Primary view for any investigation. Filter by domain, page title, C2 indicator, 
 
 **Browse Tree — follow the chain**  
 Reconstructs navigation chains. Use this to trace phishing redirect chains, see what tabs were opened from a suspicious domain, or identify the origin of a malware download. Use **Depth 1 / 2 / 3** buttons to expand progressively. Search filters nodes but keeps parent context visible.
-<img width="967" height="461" alt="image" src="https://github.com/user-attachments/assets/3c5ce309-848e-4fe2-ad7e-6584ae5cc511" />
 
 **Downloads — exfiltration and delivery**  
 First stop when investigating data exfiltration or malware delivery. Shows filename, path, size, MIME type, referrer URL, and SHA256 hash of each downloaded file.
 
-<img width="686" height="266" alt="image" src="https://github.com/user-attachments/assets/18858006-81a4-4a56-9424-87d7a048d1df" />
 
 
 **Export to Excel** 
 Click the Download icon in the top-right corner of the Timeline view to export all filtered visits as an Excel spreadsheet.
-<img width="1054" height="255" alt="image" src="https://github.com/user-attachments/assets/095443d2-dbc6-4462-a712-c78a8512ea82" />
 
 ***
 
